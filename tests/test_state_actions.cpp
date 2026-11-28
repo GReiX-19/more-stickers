@@ -85,9 +85,10 @@ private slots:
             QSKIP("permissions are not enforced here (running as root?)");
         QVERIFY(QFileInfo(paths.profilesDir() + "/work.json").isFile());
 
-        auto err = setActiveProfile(paths, "directoryTo");
+        auto err = setActiveProfile(paths, "work.json");
         QVERIFY(err.has_value());
-        QVERIFY(!err->isEmpty());
+        QVERIFY(!err->contains("does not exist"));
+        QVERIFY(!err->contains("must be a file"));
         QCOMPARE(readFile(paths.stateFile()), text);
     }
     void overwriteExistingState() {

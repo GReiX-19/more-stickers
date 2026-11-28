@@ -96,7 +96,11 @@ private slots:
         const QByteArray text = R"({ "schemaVersion": 1, "activeProfile": "x.json" })";
         QVERIFY(writeFile(path, text));
 
-        ReadOnlyDir lock(dir.path());
+        QVERIFY(QFile::setPermissions(dir.path(), QFileDevice::Permissions{}));
+        const auto restore = qScopeGuard([&] {
+            QFile::setPermissions(dir.path(),
+                QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+        });
         if (QFile(path).open(QIODevice::ReadOnly))
             QSKIP("permissions are not enforced here (running as root?)");
 
