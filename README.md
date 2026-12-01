@@ -1,3 +1,4 @@
+[[Українська](docs/README.ua-UA.md)] [[Русский](docs/README.ru-RU.md)]
 # more-stickers
 
 An application for Wayland-based Linux systems that allows you to display static or animated images (e.g gif, webp) as stickers on your desktop.
@@ -13,12 +14,12 @@ The project consists of three main components: a configuration binary, a data fe
 
 ## Quick start
 
-1. [Install](#installation).
-2. Put an image to the [stickers directory](#configurations-and-switching-profiles) (check your standard paths by using `sticker-config --paths`).
-3. Write your first profile: `schemaVersion`, `stickers`, `id` and `source` (check the [spec.md](docs/spec.md) and [example_profile](docs/example_profile.json) for additional info).
-4. Set the profile using `sticker-config --set-profile <your_profile.json>`.
-5. Launch `sticker-overlay`.
-6. Enjoy.
+1. [Install](#installation)
+2. Put an image to the [stickers directory](#configurations-and-switching-profiles) (check your standard paths by using `sticker-config --paths`)
+3. Write your first profile: `schemaVersion`, `stickers`, `id` and `source` (check the [spec.md](docs/spec.md) and [example_profile](docs/example_profile.json) for additional info)
+4. Set the profile using `sticker-config --set-profile <your_profile.json>`
+5. Launch `sticker-overlay`
+6. Enjoy
 
 ## Requirements
 

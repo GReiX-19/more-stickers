@@ -5,16 +5,24 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Test)
+option(MRST_BUILD_TESTS "Build the test suite (needs Qt6 Test)" ON)
+
+find_package(Qt6 REQUIRED COMPONENTS Core)
+if(MRST_BUILD_TESTS)
+    find_package(Qt6 REQUIRED COMPONENTS Test)
+endif()
+
 qt_standard_project_setup()
 
 include(GNUInstallDirs)
 
-enable_testing()
 add_subdirectory(src/core)
 add_subdirectory(src/app)
 add_subdirectory(src/feed)
-add_subdirectory(tests)
+if(MRST_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
 
 install(FILES LICENSE README.md DESTINATION ${CMAKE_INSTALL_DOCDIR})
 install(FILES docs/spec.md docs/example_profile.json DESTINATION ${CMAKE_INSTALL_DOCDIR}/docs)
