@@ -29,12 +29,33 @@ The project consists of three main components: a configuration binary, a data fe
 
 **To build:**
 - CMake 3.21+
-- GCC 13+ compiler
-- Qt6 dev packages (Optionally Qt6 Test for tests)
+- GCC 16+ compiler
+- Qt6 dev packages
 
 ## Installation
 
-**work in progress :)**
+### Prebuilt release (x86_64)
+
+Built and tested on Fedora x86_64. Other distros: build from source (see below).
+
+1. Install the [requirements](#requirements): **Quickshell** (see the [Quickshell site](https://quickshell.org) for your distro) and the **Qt6 Core** runtime (use your specific package manager, e.g `apt`, `dnf` etc.)
+2. Download the `.tar.gz` (and optionally the `.sha256` file) from the [Releases page](https://github.com/GReiX-19/more-stickers/releases)
+3. Optional, verify the download: `sha256sum -c more-stickers-<version>-Linux-x86_64.tar.gz.sha256`
+4. Extract it into `~/.local`:
+    ```sh
+    mkdir -p ~/.local
+    tar -xzf more-stickers-<version>-Linux-x86_64.tar.gz -C ~/.local
+    ```
+5. Check it works: `sticker-config --paths`. If the shell says "command not found", add `~/.local/bin` to your `PATH`
+
+### Build from source
+```sh
+git clone https://github.com/GReiX-19/more-stickers.git
+cd more-stickers
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+cmake --install build --prefix ~/.local
+```
 
 ## Configurations and switching profiles
 

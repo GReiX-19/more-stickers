@@ -73,3 +73,8 @@ Testing/
 
 #QML
 .qmlls.ini
+
+#Dist
+dist/
+*.tar.gz
+*.sha256
