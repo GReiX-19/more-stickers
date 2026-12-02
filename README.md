@@ -57,6 +57,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 cmake --install build --prefix ~/.local
 ```
+The option to build **tests** is also **enabled** by default; you can disable it by passing the argument `-DMRST_BUILD_TESTS=OFF` to the `cmake -S . -B build`.
 
 ## Configurations and switching profiles
 

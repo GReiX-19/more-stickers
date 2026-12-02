@@ -57,6 +57,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 cmake --install build --prefix ~/.local
 ```
+Також за замовчуванням включено опцію збирання тестів, ви можете відключити її передавши аргумент `-DMRST_BUILD_TESTS=OFF` у рядку `cmake -S . -B build`.
 
 ## Конфігурації та перемикання профілів
 
