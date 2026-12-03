@@ -10,6 +10,12 @@ namespace mrst {
         Size,
         Scale
     };
+    enum class Layer {
+        Background,
+        Bottom,
+        Top,
+        Overlay
+    };
 
     struct Sticker {
         std::optional<QString> monitor;
@@ -22,6 +28,7 @@ namespace mrst {
         double rotation = 0;
         double opacity = 1.0;
         SizeMode sizeMode = SizeMode::Size;
+        Layer layer = Layer::Overlay;
         bool enabled = true;
     };
 

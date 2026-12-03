@@ -18,6 +18,7 @@ namespace mrst {
         double rotation = 0;
         double opacity = 1.0;
         SizeMode sizeMode = SizeMode::Size;
+        Layer layer = Layer::Overlay;
 
         bool operator==(const SnapshotSticker&) const = default;
     };

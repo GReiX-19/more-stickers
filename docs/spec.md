@@ -16,6 +16,7 @@
 | `monitor` | string | no | first screen | matches the screen name reported by the compositor (e.g. `eDP-1`, `HDMI-A-2`); unset or empty means the first screen in the compositor's list; named but not connected means hidden, not an error, and the sticker appears when that screen is connected |
 | `x`, `y` | number | no | `0` each | logical pixels from the top-left of the screen; position of the top-left corner of the sticker **before** rotation |
 | `sizeMode` | `"size"` or `"scale"` | no | `"size"` |
+| `layer` | `"background"`, `"bottom"`, `"top"` or `"overlay"` | no | `"overlay"` |
 | `width`, `height` | number | no | `200` each | read when `sizeMode` is `"size"` |
 | `scale` | number | no | `1.0` | read when `sizeMode` is `"scale"` |
 | `rotation` | number | no | `0` | degrees, clockwise, around the center of the sticker; does not change `x`/`y` |

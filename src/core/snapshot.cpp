@@ -18,7 +18,8 @@ namespace mrst {
                         .scale = st.scale,
                         .rotation = st.rotation,
                         .opacity = st.opacity,
-                        .sizeMode = st.sizeMode
+                        .sizeMode = st.sizeMode,
+                        .layer = st.layer
                     }
                 );
             }

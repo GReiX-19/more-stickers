@@ -74,6 +74,7 @@ private slots:
         QCOMPARE(st->x, 0);
         QCOMPARE(st->y, 0);
         QCOMPARE(st->sizeMode, SizeMode::Size);
+        QCOMPARE(st->layer, WlrLayer::Overlay);
         QCOMPARE(st->width, 200);
         QCOMPARE(st->height, 200);
         QCOMPARE(st->scale, 1.0);
@@ -159,6 +160,37 @@ private slots:
         QVERIFY(st.has_value());
         QCOMPARE(lw.size(), 0);
         QCOMPARE(st->sizeMode, SizeMode::Size);
+    }
+    void rightTypeLayer() {
+        QJsonObject obj{ { "id", "a" },{ "source", "a.png" },{ "layer", "top" } };
+        QList<Warning> lw;
+        auto st = parseSticker(obj, 0, lw);
+
+        QVERIFY(st.has_value());
+        QCOMPARE(lw.size(), 0);
+        QCOMPARE(st->layer, Layer::Top);
+    }
+    void wrongTypeLayer() {
+        QJsonObject obj{ { "id", "a" },{ "source", "a.png" },{ "layer", 5 } };
+        QList<Warning> lw;
+        auto st = parseSticker(obj, 0, lw);
+
+        QVERIFY(!st.has_value());
+        QCOMPARE(lw.size(), 1);
+        QCOMPARE(lw[0].key, "layer");
+        QCOMPARE(lw[0].kind, Warning::Kind::WrongType);
+        QCOMPARE(lw[0].effect, WarningEffect::StickerSkipped);
+    }
+    void invalidValueLayer() {
+        QJsonObject obj{ { "id", "a" },{ "source", "a.png" },{ "layer", "above_all" } };
+        QList<Warning> lw;
+        auto st = parseSticker(obj, 0, lw);
+
+        QVERIFY(!st.has_value());
+        QCOMPARE(lw.size(), 1);
+        QCOMPARE(lw[0].key, "layer");
+        QCOMPARE(lw[0].kind, Warning::Kind::InvalidValue);
+        QCOMPARE(lw[0].effect, WarningEffect::StickerSkipped);
     }
     void outOfRangeWidthHeight() {
         QJsonObject obj{ { "id", "a" },{ "source", "a.png" },{ "width", -10 },{ "height", 0 } };

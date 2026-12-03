@@ -78,6 +78,7 @@ private slots:
         st.x = 10;
         st.y = 20;
         st.sizeMode = SizeMode::Scale;
+        st.layer = Layer::Top;
         st.width = 300;
         st.height = 400;
         st.scale = 2.5;
@@ -99,6 +100,7 @@ private slots:
         QCOMPARE(first.value("x").toDouble(), 10.0);
         QCOMPARE(first.value("y").toDouble(), 20.0);
         QCOMPARE(first.value("sizeMode").toString(), "scale");
+        QCOMPARE(first.value("layer").toString(), "top");
         QCOMPARE(first.value("width").toDouble(), 300.0);
         QCOMPARE(first.value("height").toDouble(), 400.0);
         QCOMPARE(first.value("scale").toDouble(), 2.5);

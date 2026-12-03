@@ -15,6 +15,18 @@ namespace mrst {
 
             return std::nullopt;
         }
+        std::optional<Layer> parseLayer(const QString& _layer) {
+            if (_layer == "background")
+                return Layer::Background;
+            else if (_layer == "bottom")
+                return Layer::Bottom;
+            else if (_layer == "top")
+                return Layer::Top;
+            else if (_layer == "overlay")
+                return Layer::Overlay;
+
+            return std::nullopt;
+        }
         bool isSourcePathOk(const QString& _source) {
             if (QDir::isAbsolutePath(_source))
                 return false;
@@ -76,6 +88,20 @@ namespace mrst {
         }
         else {
             ok = readDouble(_obj, "scale", FieldOption::Positive, st.scale, ctx) and ok;
+        }
+
+        if (_obj.contains("layer")) {
+            QString layer;
+            if (!readString(_obj, "layer", FieldOptions{}, layer, ctx)) {
+                ok = false;
+            }
+            else if (auto parsed = parseWlrLayer(layer)) {
+                st.layer = parsed.value();
+            }
+            else {
+                warnInvalidValue("layer", { "background", "bottom", "top", "overlay" }, ctx);
+                ok = false;
+            }
         }
 
         ok = readDouble(_obj, "rotation", FieldOptions{}, st.rotation, ctx) and ok;

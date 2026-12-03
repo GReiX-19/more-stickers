@@ -13,6 +13,15 @@ namespace mrst {
             if (_obj.contains(_key) or _val != _def)
                 _obj[_key] = _val;
         }
+        QString layerToString(Layer _layer) {
+            switch (_layer) {
+            case Layer::Background: return "background";
+            case Layer::Bottom: return "bottom";
+            case Layer::Top: return "top";
+            case Layer::Overlay: return "overlay";
+            }
+            return QString{};
+        }
     }
 
     QJsonObject stickerToJson(const Sticker& _st) {
@@ -34,6 +43,7 @@ namespace mrst {
         else {
             put(obj, "scale", _st.scale, 1.0);
         }
+        put(obj, "layer", layerToString(_st.layer), QString{ "overlay" });
         put(obj, "rotation", _st.rotation, 0.0);
         put(obj, "opacity", _st.opacity, 1.0);
 

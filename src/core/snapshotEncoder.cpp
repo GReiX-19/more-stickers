@@ -16,6 +16,22 @@ namespace mrst {
             }
             return QString{};
         }
+        QString sizeModeToString(SizeMode _mode) {
+            switch (_mode) {
+            case SizeMode::Scale: return "scale";
+            case SizeMode::Size: return "size";
+            }
+            return QString{};
+        }
+        QString layerToString(Layer _layer) {
+            switch (_layer) {
+            case Layer::Background: return "background";
+            case Layer::Bottom: return "bottom";
+            case Layer::Top: return "top";
+            case Layer::Overlay: return "overlay";
+            }
+            return QString{};
+        }
         QJsonObject snapStickerToJson(const SnapshotSticker& _st) {
             QJsonObject obj;
             obj["id"] = _st.id;
@@ -29,7 +45,8 @@ namespace mrst {
             obj["scale"] = _st.scale;
             obj["rotation"] = _st.rotation;
             obj["opacity"] = _st.opacity;
-            obj["sizeMode"] = QString{ _st.sizeMode == SizeMode::Size ? "size" : "scale" };
+            obj["sizeMode"] = sizeModeToString(_st.sizeMode);
+            obj["layer"] = layerToString(_st.layer);
             return obj;
         }
     }

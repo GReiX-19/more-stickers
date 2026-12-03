@@ -18,6 +18,16 @@ PanelWindow {
         (sticker.monitor === "" || sticker.monitor === undefined) ? Quickshell.screens[0] : monitors[sticker.monitor]
     }
 
+    readonly property var wlrLayer: {
+        if (sticker.layer === "background")
+            return WlrLayer.Background
+        if (sticker.layer === "bottom")
+            return WlrLayer.Bottom
+        if (sticker.layer === "top")
+            return WlrLayer.Top
+        
+        return WlrLayer.Overlay
+    }
     readonly property bool scaled: sticker.sizeMode === "scale"
     readonly property bool ready: img.status !== Image.Error && (!scaled || img.status === Image.Ready)
 
@@ -43,7 +53,7 @@ PanelWindow {
         top: true
         left: true 
     }
-    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.layer: wlrLayer
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     mask: Region {}
