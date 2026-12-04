@@ -20,4 +20,5 @@ namespace mrst {
     void warnUnreadable(const QString& _errorText, const ParseContext& _ctx);
     void warnInvalidFileName(const QString& _key, const ParseContext& _ctx);
     void warnInvalidSourcePath(const QString& _key, const ParseContext& _ctx);
+    void warnConflictingAnchors(const QString& _key, const ParseContext& _ctx);
 } // namespace mrst

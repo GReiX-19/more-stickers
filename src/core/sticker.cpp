@@ -3,6 +3,8 @@
 #include "json_warn.hpp"
 #include "Warning.hpp"
 #include <QDir>
+#include <QJsonArray>
+#include <QStringList>
 #include <algorithm>
 
 namespace mrst {
@@ -27,12 +29,65 @@ namespace mrst {
 
             return std::nullopt;
         }
+        enum class Edge {
+            Left,
+            Right,
+            Top,
+            Bottom
+        };
+        std::optional<Edge> parseEdge(const QString& _anchor) {
+            if (_anchor == "left")
+                return Edge::Left;
+            else if (_anchor == "right")
+                return Edge::Right;
+            else if (_anchor == "bottom")
+                return Edge::Bottom;
+            else if (_anchor == "top")
+                return Edge::Top;
+
+            return std::nullopt;
+        }
         bool isSourcePathOk(const QString& _source) {
             if (QDir::isAbsolutePath(_source))
                 return false;
 
             const QString clean = QDir::cleanPath(_source);
             return clean != "." and clean != ".." and !clean.startsWith("../");
+        }
+        bool readAnchors(const QJsonObject& _obj, HAnchor& _h, VAnchor& _v, const ParseContext& _ctx) {
+            if (!_obj.contains("anchors"))
+                return true;
+
+            const auto val = _obj.value("anchors");
+            if (!val.isArray()) {
+                warnWrongType("anchors", "array", val, _ctx);
+                return false;
+            }
+
+            QList<Edge> edges;
+            for (const auto& elem : val.toArray()) {
+                if (!elem.isString()) {
+                    warnWrongType("anchors", "string", elem, _ctx);
+                    return false;
+                }
+                const auto edge = parseEdge(elem.toString());
+                if (!edge) {
+                    warnInvalidValue("anchors", { "left","right","top","bottom" }, _ctx);
+                    return false;
+                }
+                edges.append(*edge);
+            }
+
+            const auto horizontal = edges.count(Edge::Left) + edges.count(Edge::Right);
+            const auto vertical = edges.count(Edge::Top) + edges.count(Edge::Bottom);
+            if (horizontal > 1 or vertical > 1) {
+                warnConflictingAnchors("anchors", _ctx);
+                return false;
+            }
+
+            _h = edges.contains(Edge::Right) ? HAnchor::Right : HAnchor::Left;
+            _v = edges.contains(Edge::Bottom) ? VAnchor::Bottom : VAnchor::Top;
+            return true;
         }
     }
 
@@ -65,6 +120,8 @@ namespace mrst {
         if (!monitorName.isEmpty())
             st.monitor = monitorName;
 
+        ok = readAnchors(_obj, st.hanchor, st.vanchor, ctx) and ok;
+
         ok = readDouble(_obj, "x", FieldOptions{}, st.x, ctx) and ok;
         ok = readDouble(_obj, "y", FieldOptions{}, st.y, ctx) and ok;
 
@@ -95,7 +152,7 @@ namespace mrst {
             if (!readString(_obj, "layer", FieldOptions{}, layer, ctx)) {
                 ok = false;
             }
-            else if (auto parsed = parseWlrLayer(layer)) {
+            else if (auto parsed = parseLayer(layer)) {
                 st.layer = parsed.value();
             }
             else {

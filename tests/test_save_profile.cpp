@@ -179,7 +179,9 @@ private slots:
         QVERIFY(res1.profile.has_value());
         QCOMPARE(res1.warnings.size(), 0);
         res1.profile->stickers[0].x = 42;
+        res1.profile->stickers[0].layer = Layer::Top;
         QCOMPARE(res1.profile->stickers[0].x, 42);
+        QCOMPARE(res1.profile->stickers[0].layer, Layer::Top);
 
         QString error;
         QVERIFY(saveProfileFile(path, res1.profile.value(), &error));
@@ -190,6 +192,8 @@ private slots:
         QCOMPARE(res2.warnings.size(), 0);
         QCOMPARE(res2.profile->stickers[0].x, 42);
         QCOMPARE(res2.profile->stickers[0].raw.value("x"), 42);
+        QCOMPARE(res2.profile->stickers[0].layer, Layer::Top);
+        QCOMPARE(res2.profile->stickers[0].raw.value("layer"), "top");
     }
     void skippedAtStart() {
         QTemporaryDir dir;

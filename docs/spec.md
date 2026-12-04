@@ -14,13 +14,24 @@
 | `source` | string | yes | none | non-empty, relative path inside the stickers folder, no absolute paths, no `..` escaping, file names may contain any characters; the feed percent-encodes them when building the URL |
 | `enabled` | bool | no | `true` |
 | `monitor` | string | no | first screen | matches the screen name reported by the compositor (e.g. `eDP-1`, `HDMI-A-2`); unset or empty means the first screen in the compositor's list; named but not connected means hidden, not an error, and the sticker appears when that screen is connected |
-| `x`, `y` | number | no | `0` each | logical pixels from the top-left of the screen; position of the top-left corner of the sticker **before** rotation |
+| `anchors` | array of strings | no | [] (same as `["top", "left"]`) | allowed values: `"top"`, `"bottom"`, `"left"`, `"right"`; at most one horizontal (left/right) and one vertical (top/bottom) edge; an axis that is not listed uses left / top |
+| `x`, `y` | number | no | `0` each | distance in logical pixels from the origin edge of that axis to the nearest side of the sticker, measured before rotation; the origin is the left edge (or the right edge with `"right"`) for `x`, and the top edge (or the bottom edge with `"bottom"`) for `y` |
 | `sizeMode` | `"size"` or `"scale"` | no | `"size"` |
-| `layer` | `"background"`, `"bottom"`, `"top"` or `"overlay"` | no | `"overlay"` |
+| `layer` | `"background"`, `"bottom"`, `"top"` or `"overlay"` | no | `"overlay"` | wallpaper daemons usually live in the `"background"` layer; the protocol doesn't define the order between two surfaces on the same layer, so a background sticker may end up behind or in front of a wallpaper depending on the compositor; `"bottom"` is the reliable "desktop only" option |
 | `width`, `height` | number | no | `200` each | read when `sizeMode` is `"size"` |
 | `scale` | number | no | `1.0` | read when `sizeMode` is `"scale"` |
 | `rotation` | number | no | `0` | degrees, clockwise, around the center of the sticker; does not change `x`/`y` |
-| `opacity` | number | no | `1` | clamped to 0..1 with a warning | 
+| `opacity` | number | no | `1` | clamped to 0..1 with a warning |  
+  
+Validation for `anchors` (one warning per field, first failing check wins, sticker skipped)
+
+| Order | Situation | Warning kind |
+| :--- | :--- | :--- |
+| 1 | `anchors` present but not an array | `WrongType` (expected array) |
+| 2 | an element is not a string | `WrongType` (expected string) |
+| 3 | An element is not one of the four names (case-sensitive) | InvalidValue, listing the allowed values |
+| 4 | Two edges on the same axis (a duplicate such as `["left","left"]`, or opposites such as `["left","right"]`) | `InvalidValue`, `warnConflictingAnchors` with a message like "must not contain two edges on the same axis" |
+| - | Empty array, or the key is absent | default, no warning |
 
 ### State file
 
@@ -51,7 +62,7 @@
 | `profile` | string | profile name, may be empty |
 | `stickers` | array | empty unless `status` is `ok`; disabled stickers are omitted |
 
-Sticker entry: `id`, `url`, `monitor` (only when set), `x`, `y`, `sizeMode`, `width`, `height`, `scale`, `rotation`, `opacity`. `url` is a percent-encoded `file://` URL of the sticker image (this replaced the earlier `path` key). Warnings go to stderr, one per line, in the warning format above.
+Sticker entry: `id`, `url`, `monitor` (only when set), `anchors`, `x`, `y`, `sizeMode`, `layer`, `width`, `height`, `scale`, `rotation`, `opacity`. `url` is a percent-encoded `file://` URL of the sticker image (this replaced the earlier `path` key). Warnings go to stderr, one per line, in the warning format above. `anchors` is normalized: always exactly two entries, horizontal first and vertical second, e.g. `["right","top"]`. The profile's `anchors` is not normalized: it has 0 to 2 entries.
 
 **File layout:**  
 - config base - `$XDG_CONFIG_HOME` if `$XDG_CONFIG_HOME` else `~/.config`
@@ -86,8 +97,10 @@ Sticker entry: `id`, `url`, `monitor` (only when set), `x`, `y`, `sizeMode`, `wi
 | Feed exits (any reason except SIGTERM) | show nothing, log, restart after 500 ms, doubling each failed attempt up to 5 s; the delay resets after the feed has been running for 10s |
 | Feed exits on SIGTERM | show nothing, do not restart |
 | Feed binary cannot be started | same as a feed exit (restart with backoff) |
+| anchors includes `right` / `bottom` | the sticker is placed relative to that edge of its screen, offset by `x` / `y` |
 | `sizeMode` is `"size"` | image is stretched to `width` x `height`; aspect ratio is not preserved |
 | `sizeMode` is `"scale"` | window size is the image's natural size times `scale`; the sticker is hidden until the image has loaded |
+| `layer` is background | may be hidden behind a wallpaper that also lives on the background layer; the order between surfaces on one layer is compositor-defined, so use `"bottom"` for "behind windows, above wallpaper" |
 | Image fails to load | that sticker is hidden, a warning is logged |
 | Rotated sticker | the window is the bounding box of the rotated sticker; it stays click-through |
 | Sticker partly outside the screen | shown as is; no clipping handling beyond what the compositor does |

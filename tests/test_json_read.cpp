@@ -203,6 +203,19 @@ private slots:
         QCOMPARE(lw[0].effect, WarningEffect::StickerSkipped);
         QCOMPARE(lw[0].message, "must be a relative path inside the stickers folder");
     }
+    void conflictingAnchorsMessage() {
+        QList<Warning> lw;
+        ParseContext ctx{ "stickers[0]", WarningEffect::StickerSkipped, lw };
+
+        warnConflictingAnchors("anchors", ctx);
+
+        QCOMPARE(lw.size(), 1);
+        QCOMPARE(lw[0].where, "stickers[0]");
+        QCOMPARE(lw[0].key, "anchors");
+        QCOMPARE(lw[0].kind, Warning::Kind::InvalidValue);
+        QCOMPARE(lw[0].effect, WarningEffect::StickerSkipped);
+        QCOMPARE(lw[0].message, "must not contain two edges on the same axis");
+    }
 };
 
 QTEST_APPLESS_MAIN(ReadJsonTest)

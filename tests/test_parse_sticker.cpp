@@ -1,5 +1,7 @@
 #include "sticker.hpp"
 #include "Warning.hpp"
+#include <QStringList>
+#include <QJsonArray>
 #include <QtTest>
 
 using namespace mrst;
@@ -71,10 +73,12 @@ private slots:
         QCOMPARE(st->source, "a.png");
         QCOMPARE(st->enabled, true);
         QCOMPARE(st->monitor, std::nullopt);
+        QCOMPARE(st->hanchor, HAnchor::Left);
+        QCOMPARE(st->vanchor, VAnchor::Top);
         QCOMPARE(st->x, 0);
         QCOMPARE(st->y, 0);
         QCOMPARE(st->sizeMode, SizeMode::Size);
-        QCOMPARE(st->layer, WlrLayer::Overlay);
+        QCOMPARE(st->layer, Layer::Overlay);
         QCOMPARE(st->width, 200);
         QCOMPARE(st->height, 200);
         QCOMPARE(st->scale, 1.0);
@@ -120,6 +124,138 @@ private slots:
         QCOMPARE(lw[0].key, "monitor");
         QCOMPARE(lw[0].kind, Warning::Kind::WrongType);
         QCOMPARE(lw[0].effect, WarningEffect::StickerSkipped);
+    }
+    void emptyAnchors() {
+        QJsonObject obj{ { "id", "a" },{ "source", "a.png" },{ "anchors", QJsonArray{} } };
+        QList<Warning> lw;
+        auto st = parseSticker(obj, 0, lw);
+
+        QVERIFY(st.has_value());
+        QCOMPARE(lw.size(), 0);
+        QCOMPARE(st->hanchor, HAnchor::Left);
+        QCOMPARE(st->vanchor, VAnchor::Top);
+    }
+    void validAnchors_data() {
+        QTest::addColumn<QStringList>("anchors");
+        QTest::addColumn<HAnchor>("hanchor");
+        QTest::addColumn<VAnchor>("vanchor");
+
+        QTest::newRow("left") << QStringList{ "left" } << HAnchor::Left << VAnchor::Top;
+        QTest::newRow("top") << QStringList{ "top" } << HAnchor::Left << VAnchor::Top;
+        QTest::newRow("right") << QStringList{ "right" } << HAnchor::Right << VAnchor::Top;
+        QTest::newRow("bottom") << QStringList{ "bottom" } << HAnchor::Left << VAnchor::Bottom;
+        QTest::newRow("right and bottom") << QStringList{ "right", "bottom" } << HAnchor::Right << VAnchor::Bottom;
+        QTest::newRow("bottom and right") << QStringList{ "bottom", "right" } << HAnchor::Right << VAnchor::Bottom;
+        QTest::newRow("left and top") << QStringList{ "left", "top" } << HAnchor::Left << VAnchor::Top;
+    }
+    void validAnchors() {
+        QFETCH(QStringList, anchors);
+        QFETCH(HAnchor, hanchor);
+        QFETCH(VAnchor, vanchor);
+
+        QJsonObject obj{ { "id", "a" },{ "source","a.png" },
+            { "anchors", QJsonArray::fromStringList(anchors) } };
+        QList<Warning> lw;
+        auto st = parseSticker(obj, 0, lw);
+
+        QVERIFY(st.has_value());
+        QCOMPARE(lw.size(), 0);
+        QCOMPARE(st->hanchor, hanchor);
+        QCOMPARE(st->vanchor, vanchor);
+    }
+    void wrongTypeAnchors() {
+        QJsonObject obj{ { "id", "a" },{ "source", "a.png" },{ "anchors", "right" } };
+        QList<Warning> lw;
+        auto st = parseSticker(obj, 0, lw);
+
+        QVERIFY(!st.has_value());
+        QCOMPARE(lw.size(), 1);
+        QCOMPARE(lw[0].key, "anchors");
+        QCOMPARE(lw[0].kind, Warning::Kind::WrongType);
+        QCOMPARE(lw[0].effect, WarningEffect::StickerSkipped);
+    }
+    void nullAnchors() {
+        QJsonObject obj{ { "id", "a" },{ "source", "a.png" },{ "anchors", QJsonValue::Null } };
+        QList<Warning> lw;
+        auto st = parseSticker(obj, 0, lw);
+
+        QVERIFY(!st.has_value());
+        QCOMPARE(lw.size(), 1);
+        QCOMPARE(lw[0].key, "anchors");
+        QCOMPARE(lw[0].kind, Warning::Kind::WrongType);
+        QCOMPARE(lw[0].effect, WarningEffect::StickerSkipped);
+    }
+    void wrongTypeAnchorElement() {
+        QJsonObject obj{ { "id", "a" },{ "source", "a.png" },{ "anchors", QJsonArray{ 5 } } };
+        QList<Warning> lw;
+        auto st = parseSticker(obj, 0, lw);
+
+        QVERIFY(!st.has_value());
+        QCOMPARE(lw.size(), 1);
+        QCOMPARE(lw[0].key, "anchors");
+        QCOMPARE(lw[0].kind, Warning::Kind::WrongType);
+        QCOMPARE(lw[0].effect, WarningEffect::StickerSkipped);
+    }
+    void unknownAnchorValue() {
+        QJsonObject obj{ { "id", "a" },{ "source", "a.png" },
+            { "anchors", QJsonArray{ "banana" } } };
+        QList<Warning> lw;
+        auto st = parseSticker(obj, 0, lw);
+
+        QVERIFY(!st.has_value());
+        QCOMPARE(lw.size(), 1);
+        QCOMPARE(lw[0].key, "anchors");
+        QCOMPARE(lw[0].kind, Warning::Kind::InvalidValue);
+        QCOMPARE(lw[0].effect, WarningEffect::StickerSkipped);
+    }
+    void caseSensetiveAnchorValue() {
+        QJsonObject obj{ { "id", "a" },{ "source", "a.png" },
+            { "anchors", QJsonArray{ "Right" } } };
+        QList<Warning> lw;
+        auto st = parseSticker(obj, 0, lw);
+
+        QVERIFY(!st.has_value());
+        QCOMPARE(lw.size(), 1);
+        QCOMPARE(lw[0].key, "anchors");
+        QCOMPARE(lw[0].kind, Warning::Kind::InvalidValue);
+        QCOMPARE(lw[0].effect, WarningEffect::StickerSkipped);
+        QVERIFY(lw[0].message.contains("must be only"));
+    }
+    void conflictAnchors_data() {
+        QTest::addColumn<QStringList>("anchors");
+
+        QTest::newRow("left and left") << QStringList{ "left", "left" };
+        QTest::newRow("left and right") << QStringList{ "left", "right" };
+        QTest::newRow("bottom and bottom") << QStringList{ "bottom", "bottom" };
+        QTest::newRow("top and bottom") << QStringList{ "top", "bottom" };
+    }
+    void conflictAnchors() {
+        QFETCH(QStringList, anchors);
+
+        QJsonObject obj{ { "id", "a" },{ "source","a.png" },
+            { "anchors", QJsonArray::fromStringList(anchors) } };
+        QList<Warning> lw;
+        auto st = parseSticker(obj, 0, lw);
+
+        QVERIFY(!st.has_value());
+        QCOMPARE(lw.size(), 1);
+        QCOMPARE(lw[0].key, "anchors");
+        QCOMPARE(lw[0].kind, Warning::Kind::InvalidValue);
+        QCOMPARE(lw[0].effect, WarningEffect::StickerSkipped);
+        QVERIFY(lw[0].message.contains("must not contain two edges on the same axis"));
+    }
+    void unknownBeforeConflict() {
+        QJsonObject obj{ { "id", "a" },{ "source","a.png" },
+            { "anchors",QJsonArray{ "right", "right", "banana" } } };
+        QList<Warning> lw;
+        auto st = parseSticker(obj, 0, lw);
+
+        QVERIFY(!st.has_value());
+        QCOMPARE(lw.size(), 1);
+        QCOMPARE(lw[0].key, "anchors");
+        QCOMPARE(lw[0].kind, Warning::Kind::InvalidValue);
+        QCOMPARE(lw[0].effect, WarningEffect::StickerSkipped);
+        QVERIFY(lw[0].message.contains("must be only"));
     }
     void rightTypeSizeMode() {
         QJsonObject obj{ { "id", "a" },{ "source", "a.png" },{ "sizeMode", "scale" } };

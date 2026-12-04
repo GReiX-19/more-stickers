@@ -150,4 +150,15 @@ namespace mrst {
             }
         );
     }
+    void warnConflictingAnchors(const QString& _key, const ParseContext& _ctx) {
+        _ctx.warnings.append(
+            Warning{
+                _ctx.where,
+                _key,
+                { "must not contain two edges on the same axis" },
+                Warning::Kind::InvalidValue,
+                _ctx.effect
+            }
+        );
+    }
 } // namespace mrst

@@ -16,6 +16,14 @@ namespace mrst {
         Top,
         Overlay
     };
+    enum class HAnchor {
+        Left,
+        Right
+    };
+    enum class VAnchor {
+        Top,
+        Bottom
+    };
 
     struct Sticker {
         std::optional<QString> monitor;
@@ -29,6 +37,8 @@ namespace mrst {
         double opacity = 1.0;
         SizeMode sizeMode = SizeMode::Size;
         Layer layer = Layer::Overlay;
+        HAnchor hanchor = HAnchor::Left;
+        VAnchor vanchor = VAnchor::Top;
         bool enabled = true;
     };
 
