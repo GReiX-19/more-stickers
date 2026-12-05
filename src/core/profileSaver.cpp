@@ -33,6 +33,11 @@ namespace mrst {
             obj["monitor"] = _st.monitor.value();
         else if (!obj.value("monitor").toString().isEmpty())
             obj.remove("monitor");
+        QJsonArray anchors{
+            { _st.hanchor == HAnchor::Right ? "right" : "left" },
+            { _st.vanchor == VAnchor::Bottom ? "bottom" : "top" }
+        };
+        put(obj, "anchors", anchors, { "left", "top" });
         put(obj, "x", _st.x, 0.0);
         put(obj, "y", _st.y, 0.0);
         put(obj, "sizeMode", QString{ _st.sizeMode == SizeMode::Size ? "size" : "scale" }, QString{ "size" });

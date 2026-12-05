@@ -32,12 +32,27 @@ namespace mrst {
             }
             return QString{};
         }
+        QString hanchorToString(HAnchor _hanchor) {
+            switch (_hanchor) {
+            case HAnchor::Left: return "left";
+            case HAnchor::Right: return "right";
+            }
+            return QString{};
+        }
+        QString vanchorToString(VAnchor _vanchor) {
+            switch (_vanchor) {
+            case VAnchor::Top: return "top";
+            case VAnchor::Bottom: return "bottom";
+            }
+            return QString{};
+        }
         QJsonObject snapStickerToJson(const SnapshotSticker& _st) {
             QJsonObject obj;
             obj["id"] = _st.id;
             obj["url"] = QString::fromUtf8(QUrl::fromLocalFile(_st.path).toEncoded());
             if (_st.monitor)
                 obj["monitor"] = *_st.monitor;
+            obj["anchors"] = QJsonArray{ hanchorToString(_st.hanchor),vanchorToString(_st.vanchor) };
             obj["x"] = _st.x;
             obj["y"] = _st.y;
             obj["width"] = _st.width;

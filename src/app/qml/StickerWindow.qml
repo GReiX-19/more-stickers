@@ -41,19 +41,30 @@ PanelWindow {
     readonly property real boxW: Math.ceil(Math.abs(stW * Math.cos(rad)) + Math.abs(stH * Math.sin(rad)))
     readonly property real boxH: Math.ceil(Math.abs(stW * Math.sin(rad)) + Math.abs(stH * Math.cos(rad)))
 
-    implicitWidth: boxW
-    implicitHeight: boxH
+    readonly property var edges: Array.isArray(sticker.anchors) ? sticker.anchors : ["left", "top"]
+    readonly property bool atRight: edges.includes("right")
+    readonly property bool atBottom: edges.includes("bottom")
+
+    readonly property real offX: Math.round(sticker.x - (boxW - stW) / 2)
+    readonly property real offY: Math.round(sticker.y - (boxH - stH) / 2)
+
+    implicitWidth: win.boxW
+    implicitHeight: win.boxH
     margins {
-        left: Math.round(sticker.x - (boxW - stW) / 2)
-        top: Math.round(sticker.y - (boxH - stH) / 2)
+        left: win.atRight ? 0 : win.offX
+        right: win.atRight ? win.offX : 0
+        top: win.atBottom ? 0 : win.offY
+        bottom: win.atBottom ? win.offY : 0
     }
 
     screen: currentMonitor
     anchors { 
-        top: true
-        left: true 
+        left: !win.atRight
+        right: win.atRight
+        top: !win.atBottom
+        bottom: win.atBottom
     }
-    WlrLayershell.layer: wlrLayer
+    WlrLayershell.layer: win.wlrLayer
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     mask: Region {}

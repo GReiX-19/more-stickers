@@ -75,6 +75,8 @@ private slots:
         snap.profileName = "work";
 
         SnapshotSticker st = makeSticker("a");
+        st.hanchor = HAnchor::Right;
+        st.vanchor = VAnchor::Bottom;
         st.x = 10;
         st.y = 20;
         st.sizeMode = SizeMode::Scale;
@@ -97,6 +99,8 @@ private slots:
         const QJsonObject first = arr[0].toObject();
         QCOMPARE(first.value("id").toString(), "a");
         QCOMPARE(first.value("url").toString(), "file:///stk/a.png");
+        QCOMPARE(first.value("anchors").toArray()[0].toString(), "right");
+        QCOMPARE(first.value("anchors").toArray()[1].toString(), "bottom");
         QCOMPARE(first.value("x").toDouble(), 10.0);
         QCOMPARE(first.value("y").toDouble(), 20.0);
         QCOMPARE(first.value("sizeMode").toString(), "scale");

@@ -13,6 +13,8 @@ namespace mrst {
                         .id = st.id,
                         .path = dir.filePath(st.source),
                         .monitor = st.monitor,
+                        .hanchor = st.hanchor,
+                        .vanchor = st.vanchor,
                         .x = st.x, .y = st.y,
                         .width = st.width, .height = st.height,
                         .scale = st.scale,

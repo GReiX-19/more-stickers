@@ -91,6 +91,8 @@ private slots:
     void layoutFieldsAreCopied() {
         Sticker st = makeSticker("a", "a.png");
         st.monitor = "DP-1";
+        st.hanchor = HAnchor::Right;
+        st.vanchor = VAnchor::Bottom;
         st.x = 10;
         st.y = 20;
         st.sizeMode = SizeMode::Scale;
@@ -106,6 +108,8 @@ private slots:
         QCOMPARE(snap.stickers.size(), 1);
         const auto& out = snap.stickers[0];
         QCOMPARE(out.monitor, std::optional<QString>{ "DP-1" });
+        QCOMPARE(out.hanchor, HAnchor::Right);
+        QCOMPARE(out.vanchor, VAnchor::Bottom);
         QCOMPARE(out.x, 10);
         QCOMPARE(out.y, 20);
         QCOMPARE(out.sizeMode, SizeMode::Scale);
@@ -134,6 +138,19 @@ private slots:
         QCOMPARE(a.stickers.size(), b.stickers.size());
         QCOMPARE(a.stickers[0].id, b.stickers[0].id);
         QCOMPARE(a.stickers[0].path, b.stickers[0].path);
+    }
+    void unequalByAnchors() {
+        Sticker st1 = makeSticker("a", "a.png");
+        st1.hanchor = HAnchor::Right;
+        st1.vanchor = VAnchor::Bottom;
+        Sticker st2 = makeSticker("b", "a.png");
+        st2.hanchor = HAnchor::Left;
+        st2.vanchor = VAnchor::Top;
+        const auto prof = makeProfile("p", { st1, st2 });
+        auto snap = buildSnapshot(ActiveProfile::Status::Ready, prof, "/stk");
+
+        QVERIFY(snap.stickers[0].hanchor != snap.stickers[1].hanchor);
+        QVERIFY(snap.stickers[0].vanchor != snap.stickers[1].vanchor);
     }
 };
 

@@ -165,6 +165,7 @@ private slots:
         QVERIFY(!res2.profile->stickers[0].raw.contains("rotation"));
         QVERIFY(!res2.profile->stickers[0].raw.contains("opacity"));
         QVERIFY(!res2.profile->stickers[0].raw.contains("width"));
+        QVERIFY(!res2.profile->stickers[0].raw.contains("anchors"));
     }
     void GUIStyleChange() {
         QTemporaryDir dir;
@@ -180,6 +181,8 @@ private slots:
         QCOMPARE(res1.warnings.size(), 0);
         res1.profile->stickers[0].x = 42;
         res1.profile->stickers[0].layer = Layer::Top;
+        res1.profile->stickers[0].hanchor = HAnchor::Right;
+        res1.profile->stickers[0].vanchor = VAnchor::Bottom;
         QCOMPARE(res1.profile->stickers[0].x, 42);
         QCOMPARE(res1.profile->stickers[0].layer, Layer::Top);
 
@@ -193,6 +196,8 @@ private slots:
         QCOMPARE(res2.profile->stickers[0].x, 42);
         QCOMPARE(res2.profile->stickers[0].raw.value("x"), 42);
         QCOMPARE(res2.profile->stickers[0].layer, Layer::Top);
+        QCOMPARE(res2.profile->stickers[0].hanchor, HAnchor::Right);
+        QCOMPARE(res2.profile->stickers[0].vanchor, VAnchor::Bottom);
         QCOMPARE(res2.profile->stickers[0].raw.value("layer"), "top");
     }
     void skippedAtStart() {
@@ -226,7 +231,7 @@ private slots:
         QVERIFY(writeFile(path, text));
 
         auto res = loadProfileFile(path);
-        
+
         QVERIFY(res.profile.has_value());
         QCOMPARE(res.profile->stickers.size(), 2);
         QCOMPARE(res.warnings.size(), 2);
@@ -268,7 +273,7 @@ private slots:
         Profile prof;
         prof.schemaVersion = 1;
         prof.name = "changed";
-        
+
         QString error;
         QVERIFY(!saveProfileFile(path, prof, &error));
         QVERIFY(!error.isEmpty());

@@ -12,6 +12,8 @@ namespace mrst {
         QString id;
         QString path;
         std::optional<QString> monitor;
+        HAnchor hanchor = HAnchor::Left;
+        VAnchor vanchor = VAnchor::Top;
         double x = 0, y = 0;
         double width = 200, height = 200;
         double scale = 1.0;
