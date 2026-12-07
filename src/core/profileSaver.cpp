@@ -21,7 +21,7 @@ namespace mrst {
         const Sticker def{};
         put(obj, "enabled", _st.enabled, def.enabled);
         if (_st.monitor)
-            obj["monitor"] = _st.monitor.value();
+            obj["monitor"] = *_st.monitor;
         else if (!obj.value("monitor").toString().isEmpty())
             obj.remove("monitor");
         const QJsonArray anchors{ hanchorToString(_st.hanchor), vanchorToString(_st.vanchor) };

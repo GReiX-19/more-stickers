@@ -38,7 +38,7 @@ private slots:
         QVERIFY(res1.profile.has_value());
         QCOMPARE(res1.warnings.size(), 0);
         QString error;
-        QVERIFY(saveProfileFile(path, res1.profile.value(), &error));
+        QVERIFY(saveProfileFile(path, *res1.profile, &error));
 
         auto res2 = loadProfileFile(path);
 
@@ -62,7 +62,7 @@ private slots:
         QVERIFY(res1.profile.has_value());
         QCOMPARE(res1.warnings.size(), 0);
         QString error;
-        QVERIFY(saveProfileFile(path, res1.profile.value(), &error));
+        QVERIFY(saveProfileFile(path, *res1.profile, &error));
 
         auto res2 = loadProfileFile(path);
 
@@ -85,7 +85,7 @@ private slots:
         QVERIFY(res1.profile.has_value());
         QCOMPARE(res1.warnings.size(), 1);
         QString error;
-        QVERIFY(saveProfileFile(path, res1.profile.value(), &error));
+        QVERIFY(saveProfileFile(path, *res1.profile, &error));
 
         auto res2 = loadProfileFile(path);
 
@@ -108,7 +108,7 @@ private slots:
         QVERIFY(res1.profile.has_value());
         QCOMPARE(res1.warnings.size(), 0);
         QString error;
-        QVERIFY(saveProfileFile(path, res1.profile.value(), &error));
+        QVERIFY(saveProfileFile(path, *res1.profile, &error));
 
         auto res2 = loadProfileFile(path);
 
@@ -133,7 +133,7 @@ private slots:
         QCOMPARE(res1.profile->stickers[0].id, "two");
 
         QString error;
-        QVERIFY(saveProfileFile(path, res1.profile.value(), &error));
+        QVERIFY(saveProfileFile(path, *res1.profile, &error));
 
         auto res2 = loadProfileFile(path);
 
@@ -156,7 +156,7 @@ private slots:
         QCOMPARE(res1.warnings.size(), 0);
 
         QString error;
-        QVERIFY(saveProfileFile(path, res1.profile.value(), &error));
+        QVERIFY(saveProfileFile(path, *res1.profile, &error));
 
         auto res2 = loadProfileFile(path);
 
@@ -187,7 +187,7 @@ private slots:
         QCOMPARE(res1.profile->stickers[0].layer, Layer::Top);
 
         QString error;
-        QVERIFY(saveProfileFile(path, res1.profile.value(), &error));
+        QVERIFY(saveProfileFile(path, *res1.profile, &error));
 
         auto res2 = loadProfileFile(path);
 
@@ -219,7 +219,7 @@ private slots:
         const QJsonArray before = QJsonDocument::fromJson(text).object().value("stickers").toArray();
 
         QString error;
-        QVERIFY(saveProfileFile(path, res.profile.value(), &error));
+        QVERIFY(saveProfileFile(path, *res.profile, &error));
         QCOMPARE(readJsonFile(path).value("stickers").toArray(), before);
     }
     void nonObjectElementsStay() {

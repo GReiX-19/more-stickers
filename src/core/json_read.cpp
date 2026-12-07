@@ -23,7 +23,7 @@ namespace mrst {
     bool readString(const QJsonObject& _obj, const QString& _key, FieldOptions _options,
         QString& _out, const ParseContext _ctx) {
         if (auto isKey = isContainedKey(_obj, _key, _options, _ctx))
-            return isKey.value();
+            return *isKey;
 
         auto val = _obj.value(_key);
         if (!val.isString()) {
@@ -42,7 +42,7 @@ namespace mrst {
     bool readDouble(const QJsonObject& _obj, const QString& _key, FieldOptions _options,
         double& _out, const ParseContext _ctx) {
         if (auto isKey = isContainedKey(_obj, _key, _options, _ctx))
-            return isKey.value();
+            return *isKey;
 
         auto val = _obj.value(_key);
         if (!val.isDouble()) {
@@ -61,7 +61,7 @@ namespace mrst {
     bool readBool(const QJsonObject& _obj, const QString& _key, FieldOptions _options,
         bool& _out, const ParseContext _ctx) {
         if (auto isKey = isContainedKey(_obj, _key, _options, _ctx))
-            return isKey.value();
+            return *isKey;
 
         auto val = _obj.value(_key);
         if (!val.isBool()) {
@@ -75,7 +75,7 @@ namespace mrst {
     bool readInt(const QJsonObject& _obj, const QString& _key, FieldOptions _options,
         int& _out, const ParseContext& _ctx) {
         if (auto isKey = isContainedKey(_obj, _key, _options, _ctx))
-            return isKey.value();
+            return *isKey;
 
         auto val = _obj.value(_key);
         if (!val.isDouble()) {

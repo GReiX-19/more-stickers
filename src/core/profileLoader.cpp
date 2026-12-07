@@ -26,7 +26,7 @@ namespace mrst {
         if (!obj)
             return result;
 
-        result.profile = parseProfile(obj.value(), result.warnings);
+        result.profile = parseProfile(*obj, result.warnings);
         
         return result;
     }

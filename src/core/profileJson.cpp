@@ -59,7 +59,7 @@ namespace mrst {
                 continue;
             }
             seen.insert(st->id);
-            prof.stickers.append(std::move(st.value()));
+            prof.stickers.append(std::move(*st));
         }
 
         return prof;

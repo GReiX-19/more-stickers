@@ -32,7 +32,7 @@ int main(int argc, char* argv[]) {
         },
         [](const mrst::SetProfileCommand& _cmd) {
             if (const auto err = mrst::setActiveProfile(mrst::defaultPaths(), _cmd.name))
-                return fail(err.value());
+                return fail(*err);
             return EXIT_SUCCESS;
         },
         [](const mrst::PathsCommand& _cmd) {

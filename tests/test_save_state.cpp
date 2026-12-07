@@ -29,7 +29,7 @@ private slots:
         QCOMPARE(res1.warnings.size(), 0);
         res1.state->activeProfile = "y.json";
         QString error;
-        QVERIFY(saveStateFile(path, res1.state.value(), &error));
+        QVERIFY(saveStateFile(path, *res1.state, &error));
 
         auto res2 = loadStateFile(path);
 

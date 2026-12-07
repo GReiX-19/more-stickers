@@ -29,7 +29,7 @@ namespace mrst {
         if (!obj)
             return result;
 
-        result.state = parseState(obj.value(), result.warnings);
+        result.state = parseState(*obj, result.warnings);
         
         return result;
     }

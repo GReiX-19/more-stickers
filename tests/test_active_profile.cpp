@@ -36,7 +36,7 @@ private slots:
         QVERIFY(res.path.has_value());
         QCOMPARE(res.warnings.size(), 0);
         QCOMPARE(res.status, ActiveProfile::Status::Ready);
-        QCOMPARE(res.path.value(), paths.profilePath("x.json"));
+        QCOMPARE(*res.path, paths.profilePath("x.json"));
     }
     void malformedState() {
         QTemporaryDir dir;
