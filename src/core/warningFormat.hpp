@@ -4,4 +4,4 @@
 
 namespace mrst {
     QString formatWarning(const Warning& _w);
-}
+} // namespace mrst

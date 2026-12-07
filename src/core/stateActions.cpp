@@ -21,4 +21,4 @@ namespace mrst {
 
         return std::nullopt;
     }
-}
+} // namespace mrst

@@ -24,4 +24,4 @@ namespace mrst {
         fw.replace('\r', "\\r");
         return fw;
     }
-}
+} // namespace mrst

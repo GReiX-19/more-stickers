@@ -21,4 +21,4 @@ namespace mrst {
 
     bool rejectsFile(const QList<Warning>& _warnings);
     ActiveProfile resolveActiveProfile(const AppPaths& _paths);
-}
+} // namespace mrst

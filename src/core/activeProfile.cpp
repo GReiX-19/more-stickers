@@ -25,4 +25,4 @@ namespace mrst {
         profile.path = _paths.profilePath(res.state->activeProfile);
         return profile;
     }
-}
+} // namespace mrst
