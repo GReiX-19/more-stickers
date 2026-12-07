@@ -2,6 +2,7 @@
 #include "json_read.hpp"
 #include "json_warn.hpp"
 #include "Warning.hpp"
+#include "enumNames.hpp"
 #include <QDir>
 #include <QJsonArray>
 #include <QStringList>
@@ -9,26 +10,6 @@
 
 namespace mrst {
     namespace {
-        std::optional<SizeMode> parseSizeMode(const QString& _mode) {
-            if (_mode == "size")
-                return SizeMode::Size;
-            else if (_mode == "scale")
-                return SizeMode::Scale;
-
-            return std::nullopt;
-        }
-        std::optional<Layer> parseLayer(const QString& _layer) {
-            if (_layer == "background")
-                return Layer::Background;
-            else if (_layer == "bottom")
-                return Layer::Bottom;
-            else if (_layer == "top")
-                return Layer::Top;
-            else if (_layer == "overlay")
-                return Layer::Overlay;
-
-            return std::nullopt;
-        }
         enum class Edge {
             Left,
             Right,
@@ -64,29 +45,31 @@ namespace mrst {
                 return false;
             }
 
-            QList<Edge> edges;
+            QList<HAnchor> hs;
+            QList<VAnchor> vs;
             for (const auto& elem : val.toArray()) {
                 if (!elem.isString()) {
                     warnWrongType("anchors", "string", elem, _ctx);
                     return false;
                 }
-                const auto edge = parseEdge(elem.toString());
-                if (!edge) {
-                    warnInvalidValue("anchors", { "left","right","top","bottom" }, _ctx);
+                const auto hedge = enumFromString(kAllHAnchors, elem.toString(), hanchorToString);
+                const auto vedge = enumFromString(kAllVAnchors, elem.toString(), vanchorToString);
+                if (!hedge and !vedge) {
+                    QStringList allowed = enumNames(kAllHAnchors, hanchorToString) + enumNames(kAllVAnchors, vanchorToString);
+                    warnInvalidValue("anchors", allowed, _ctx);
                     return false;
                 }
-                edges.append(*edge);
+                if (hedge) hs.append(*hedge);
+                if (vedge) vs.append(*vedge);
             }
 
-            const auto horizontal = edges.count(Edge::Left) + edges.count(Edge::Right);
-            const auto vertical = edges.count(Edge::Top) + edges.count(Edge::Bottom);
-            if (horizontal > 1 or vertical > 1) {
+            if (hs.size() > 1 or vs.size() > 1) {
                 warnConflictingAnchors("anchors", _ctx);
                 return false;
             }
 
-            _h = edges.contains(Edge::Right) ? HAnchor::Right : HAnchor::Left;
-            _v = edges.contains(Edge::Bottom) ? VAnchor::Bottom : VAnchor::Top;
+            _h = !hs.empty() ? hs[0] : HAnchor::Left;
+            _v = !vs.empty() ? vs[0] : VAnchor::Top;
             return true;
         }
     }
@@ -130,11 +113,11 @@ namespace mrst {
             if (!readString(_obj, "sizeMode", FieldOptions{}, mode, ctx)) {
                 ok = false;
             }
-            else if (auto parsed = parseSizeMode(mode)) {
-                st.sizeMode = parsed.value();
+            else if (auto parsed = enumFromString(kAllSizeModes, mode, sizeModeToString)) {
+                st.sizeMode = *parsed;
             }
             else {
-                warnInvalidValue("sizeMode", { "size", "scale" }, ctx);
+                warnInvalidValue("sizeMode", enumNames(kAllSizeModes, sizeModeToString), ctx);
                 ok = false;
             }
         }
@@ -152,11 +135,11 @@ namespace mrst {
             if (!readString(_obj, "layer", FieldOptions{}, layer, ctx)) {
                 ok = false;
             }
-            else if (auto parsed = parseLayer(layer)) {
-                st.layer = parsed.value();
+            else if (auto parsed = enumFromString(kAllLayers, layer, layerToString)) {
+                st.layer = *parsed;
             }
             else {
-                warnInvalidValue("layer", { "background", "bottom", "top", "overlay" }, ctx);
+                warnInvalidValue("layer", enumNames(kAllLayers, layerToString), ctx);
                 ok = false;
             }
         }

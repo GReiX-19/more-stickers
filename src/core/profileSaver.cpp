@@ -13,44 +13,33 @@ namespace mrst {
             if (_obj.contains(_key) or _val != _def)
                 _obj[_key] = _val;
         }
-        QString layerToString(Layer _layer) {
-            switch (_layer) {
-            case Layer::Background: return "background";
-            case Layer::Bottom: return "bottom";
-            case Layer::Top: return "top";
-            case Layer::Overlay: return "overlay";
-            }
-            return QString{};
-        }
     }
-
     QJsonObject stickerToJson(const Sticker& _st) {
         QJsonObject obj = _st.raw;
         obj["id"] = _st.id;
         obj["source"] = _st.source;
-        put(obj, "enabled", _st.enabled, true);
+        const Sticker def{};
+        put(obj, "enabled", _st.enabled, def.enabled);
         if (_st.monitor)
             obj["monitor"] = _st.monitor.value();
         else if (!obj.value("monitor").toString().isEmpty())
             obj.remove("monitor");
-        QJsonArray anchors{
-            { _st.hanchor == HAnchor::Right ? "right" : "left" },
-            { _st.vanchor == VAnchor::Bottom ? "bottom" : "top" }
-        };
-        put(obj, "anchors", anchors, { "left", "top" });
-        put(obj, "x", _st.x, 0.0);
-        put(obj, "y", _st.y, 0.0);
-        put(obj, "sizeMode", QString{ _st.sizeMode == SizeMode::Size ? "size" : "scale" }, QString{ "size" });
+        const QJsonArray anchors{ hanchorToString(_st.hanchor), vanchorToString(_st.vanchor) };
+        const QJsonArray defAnchors{ hanchorToString(def.hanchor), vanchorToString(def.vanchor) };
+        put(obj, "anchors", anchors, defAnchors);
+        put(obj, "x", _st.x, def.x);
+        put(obj, "y", _st.y, def.y);
+        put(obj, "sizeMode", sizeModeToString(_st.sizeMode), sizeModeToString(def.sizeMode));
         if (_st.sizeMode == SizeMode::Size) {
-            put(obj, "width", _st.width, 200.0);
-            put(obj, "height", _st.height, 200.0);
+            put(obj, "width", _st.width, def.width);
+            put(obj, "height", _st.height, def.height);
         }
         else {
-            put(obj, "scale", _st.scale, 1.0);
+            put(obj, "scale", _st.scale, def.scale);
         }
-        put(obj, "layer", layerToString(_st.layer), QString{ "overlay" });
-        put(obj, "rotation", _st.rotation, 0.0);
-        put(obj, "opacity", _st.opacity, 1.0);
+        put(obj, "layer", layerToString(_st.layer), layerToString(def.layer));
+        put(obj, "rotation", _st.rotation, def.rotation);
+        put(obj, "opacity", _st.opacity, def.opacity);
 
         return obj;
     }

@@ -45,6 +45,7 @@ add_library(mrst_core STATIC
     snapshotWriter.cpp
     formatPaths.hpp
     formatPaths.cpp
+    enumNames.hpp
 )
 
 target_include_directories(mrst_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

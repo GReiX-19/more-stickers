@@ -16,36 +16,6 @@ namespace mrst {
             }
             return QString{};
         }
-        QString sizeModeToString(SizeMode _mode) {
-            switch (_mode) {
-            case SizeMode::Scale: return "scale";
-            case SizeMode::Size: return "size";
-            }
-            return QString{};
-        }
-        QString layerToString(Layer _layer) {
-            switch (_layer) {
-            case Layer::Background: return "background";
-            case Layer::Bottom: return "bottom";
-            case Layer::Top: return "top";
-            case Layer::Overlay: return "overlay";
-            }
-            return QString{};
-        }
-        QString hanchorToString(HAnchor _hanchor) {
-            switch (_hanchor) {
-            case HAnchor::Left: return "left";
-            case HAnchor::Right: return "right";
-            }
-            return QString{};
-        }
-        QString vanchorToString(VAnchor _vanchor) {
-            switch (_vanchor) {
-            case VAnchor::Top: return "top";
-            case VAnchor::Bottom: return "bottom";
-            }
-            return QString{};
-        }
         QJsonObject snapStickerToJson(const SnapshotSticker& _st) {
             QJsonObject obj;
             obj["id"] = _st.id;

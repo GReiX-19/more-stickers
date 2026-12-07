@@ -4,11 +4,23 @@
 #include <QList>
 #include <QString>
 #include <optional>
+#include <array>
 
 namespace mrst {
     enum class SizeMode {
         Size,
         Scale
+    };
+    inline QString sizeModeToString(SizeMode _mode) {
+        switch (_mode) {
+        case SizeMode::Scale: return "scale";
+        case SizeMode::Size: return "size";
+        }
+        return QString{};
+    }
+    inline constexpr std::array kAllSizeModes{
+        SizeMode::Size,
+        SizeMode::Scale
     };
     enum class Layer {
         Background,
@@ -16,13 +28,50 @@ namespace mrst {
         Top,
         Overlay
     };
+    inline QString layerToString(Layer _layer) {
+        switch (_layer) {
+        case Layer::Background: return "background";
+        case Layer::Bottom: return "bottom";
+        case Layer::Top: return "top";
+        case Layer::Overlay: return "overlay";
+        }
+        return QString{};
+    }
+    inline constexpr std::array kAllLayers{
+        Layer::Background,
+        Layer::Bottom,
+        Layer::Top,
+        Layer::Overlay
+    };
     enum class HAnchor {
         Left,
         Right
     };
+    inline QString hanchorToString(HAnchor _hanchor) {
+        switch (_hanchor) {
+        case HAnchor::Left: return "left";
+        case HAnchor::Right: return "right";
+        }
+        return QString{};
+    }
+    inline constexpr std::array kAllHAnchors{
+        HAnchor::Left,
+        HAnchor::Right
+    };
     enum class VAnchor {
         Top,
         Bottom
+    };
+    inline QString vanchorToString(VAnchor _vanchor) {
+        switch (_vanchor) {
+        case VAnchor::Top: return "top";
+        case VAnchor::Bottom: return "bottom";
+        }
+        return QString{};
+    }
+    inline constexpr std::array kAllVAnchors{
+        VAnchor::Top,
+        VAnchor::Bottom
     };
 
     struct Sticker {
