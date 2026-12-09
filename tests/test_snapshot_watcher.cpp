@@ -315,6 +315,30 @@ private slots:
         QCOMPARE(watcher.current().snapshot.stickers.size(), 1);
         QCOMPARE(watcher.current().snapshot.stickers[0].id, "st4");
     }
+    void stickerFileReplaced() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const auto paths = pathsUnder(dir.path(), dir.path());
+        QVERIFY(QDir().mkpath(paths.profilesDir()));
+        QVERIFY(QDir().mkpath(paths.stickersDir()));
+        const QString file = paths.stickersDir() + "/a.png";
+        QVERIFY(writeFile(file, "v1"));
+
+        QString error;
+        QVERIFY(saveStateFile(paths.stateFile(), State{ 1, "x.json" }, &error));
+        QVERIFY(saveProfileFile(paths.profilePath("x.json"),
+            makeProfile("x.json", { makeSticker("st1", "a.png") }), &error));
+
+        SnapshotWatcher watcher{ paths, 5 };
+        QSignalSpy spySnap(&watcher, &SnapshotWatcher::snapshotChanged);
+        QSignalSpy spyWarn(&watcher, &SnapshotWatcher::warningsChanged);
+        watcher.start();
+        QCOMPARE(spySnap.count(), 1);
+
+        QVERIFY(writeFile(file, "version two"));
+        QTRY_COMPARE(spySnap.count(), 2);
+        QCOMPARE(spyWarn.count(), 0);
+    }
 };
 
 QTEST_GUILESS_MAIN(TestSnapshotWatcher)

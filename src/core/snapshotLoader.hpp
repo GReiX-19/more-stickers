@@ -19,4 +19,4 @@ namespace mrst {
     };
 
     SnapshotResult loadSnapshot(const AppPaths& _paths);
-} // namespace mrs 
+} // namespace mrst 

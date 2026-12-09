@@ -3,9 +3,10 @@
 #include <QList>
 #include <QString>
 #include <optional>
-#include <sticker.hpp>
-#include <activeProfile.hpp>
-#include <profileJson.hpp>
+#include "sticker.hpp"
+#include "activeProfile.hpp"
+#include "profileJson.hpp"
+#include "fileToken.hpp"
 
 namespace mrst {
     struct SnapshotSticker {
@@ -21,6 +22,7 @@ namespace mrst {
         double opacity = 1.0;
         SizeMode sizeMode = SizeMode::Size;
         Layer layer = Layer::Overlay;
+        std::optional<FileToken> token;
 
         bool operator==(const SnapshotSticker&) const = default;
     };

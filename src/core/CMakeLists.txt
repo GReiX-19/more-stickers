@@ -46,6 +46,8 @@ add_library(mrst_core STATIC
     formatPaths.hpp
     formatPaths.cpp
     enumNames.hpp
+    fileToken.hpp
+    fileToken.cpp
 )
 
 target_include_directories(mrst_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

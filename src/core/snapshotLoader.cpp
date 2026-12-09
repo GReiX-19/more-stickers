@@ -4,6 +4,13 @@
 #include "appPaths.hpp"
 
 namespace mrst {
+    namespace {
+        void stampFileTokens(Snapshot& _snap) {
+            for (auto& st : _snap.stickers) {
+                st.token = fileToken(st.path);
+            }
+        }
+    }
     SnapshotResult loadSnapshot(const AppPaths& _paths) {
         SnapshotResult res;
 
@@ -18,6 +25,7 @@ namespace mrst {
         }
 
         res.snapshot = buildSnapshot(active.status, prof.profile, _paths.stickersDir());
+        stampFileTokens(res.snapshot);
 
         return res;
     }
