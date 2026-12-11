@@ -28,6 +28,8 @@ PanelWindow {
         
         return WlrLayer.Overlay
     }
+
+    readonly property string src: sticker.rev === undefined ? sticker.url : sticker.url + "?v=" + sticker.rev
     readonly property bool scaled: sticker.sizeMode === "scale"
     readonly property bool ready: img.status !== Image.Error && (!scaled || img.status === Image.Ready)
 
@@ -71,7 +73,7 @@ PanelWindow {
 
     AnimatedImage {
         id: img
-        source: win.sticker.url
+        source: win.src
         anchors.centerIn: parent
         width: win.stW
         height: win.stH

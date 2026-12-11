@@ -7,7 +7,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(MRST_BUILD_TESTS "Build the test suite (needs Qt6 Test)" ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Core)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core)
 if(MRST_BUILD_TESTS)
     find_package(Qt6 REQUIRED COMPONENTS Test)
 endif()
