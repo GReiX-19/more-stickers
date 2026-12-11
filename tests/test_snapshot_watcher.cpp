@@ -339,6 +339,97 @@ private slots:
         QTRY_COMPARE(spySnap.count(), 2);
         QCOMPARE(spyWarn.count(), 0);
     }
+    void stickerAppearsLater() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const auto paths = pathsUnder(dir.path(), dir.path());
+        QVERIFY(QDir().mkpath(paths.profilesDir()));
+        QVERIFY(QDir().mkpath(paths.stickersDir()));
+        const QString file = paths.stickersDir() + "/a.png";
+
+        QString error;
+        QVERIFY(saveStateFile(paths.stateFile(), State{ 1, "x.json" }, &error));
+        QVERIFY(saveProfileFile(paths.profilePath("x.json"),
+            makeProfile("x.json", { makeSticker("st1", "a.png") }), &error));
+
+        SnapshotWatcher watcher{ paths, 5 };
+        QSignalSpy spySnap(&watcher, &SnapshotWatcher::snapshotChanged);
+        QSignalSpy spyWarn(&watcher, &SnapshotWatcher::warningsChanged);
+        watcher.start();
+        QCOMPARE(spySnap.count(), 1);
+
+        QVERIFY(!watcher.current().snapshot.stickers[0].token.has_value());
+        QVERIFY(writeFile(file, "v1"));
+        QTRY_COMPARE(spySnap.count(), 2);
+        QCOMPARE(spyWarn.count(), 0);
+        QVERIFY(watcher.current().snapshot.stickers[0].token.has_value());
+    }
+    void deepDirSticker() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const auto paths = pathsUnder(dir.path(), dir.path());
+        QVERIFY(QDir().mkpath(paths.profilesDir()));
+        QVERIFY(QDir().mkpath(paths.stickersDir()));
+        const QString file = paths.stickersDir() + "/sub/deep/a.png";
+
+        QString error;
+        QVERIFY(saveStateFile(paths.stateFile(), State{ 1, "x.json" }, &error));
+        QVERIFY(saveProfileFile(paths.profilePath("x.json"),
+            makeProfile("x.json", { makeSticker("st1", "sub/deep/a.png") }), &error));
+
+        SnapshotWatcher watcher{ paths, 5 };
+        QSignalSpy spySnap(&watcher, &SnapshotWatcher::snapshotChanged);
+        QSignalSpy spyWarn(&watcher, &SnapshotWatcher::warningsChanged);
+        watcher.start();
+        QCOMPARE(spySnap.count(), 1);
+
+        QVERIFY(QDir().mkpath(paths.stickersDir() + "/sub"));
+        QTest::qWait(100);
+        QCOMPARE(spySnap.count(), 1);
+        QVERIFY(QDir().mkpath(paths.stickersDir() + "/sub/deep"));
+        QTest::qWait(100);
+        QCOMPARE(spySnap.count(), 1);
+
+        QVERIFY(!watcher.current().snapshot.stickers[0].token.has_value());
+        QVERIFY(writeFile(file, "v1"));
+        QTRY_COMPARE(spySnap.count(), 2);
+        QCOMPARE(spyWarn.count(), 0);
+        QVERIFY(watcher.current().snapshot.stickers[0].token.has_value());
+    }
+    void staleStickerWatchesRemoved() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const auto paths = pathsUnder(dir.path(), dir.path());
+        QVERIFY(QDir().mkpath(paths.profilesDir()));
+        QVERIFY(QDir().mkpath(paths.stickersDir()));
+        const QString file = paths.stickersDir() + "/a.png";
+        QVERIFY(writeFile(file, "v1"));
+
+        QString error;
+        QVERIFY(saveStateFile(paths.stateFile(), State{ 1, "x.json" }, &error));
+        QVERIFY(saveProfileFile(paths.profilePath("x.json"),
+            makeProfile("x.json", { makeSticker("st1", "a.png") }), &error));
+
+        SnapshotWatcher watcher{ paths, 5 };
+        QSignalSpy spySnap(&watcher, &SnapshotWatcher::snapshotChanged);
+        QSignalSpy spyWarn(&watcher, &SnapshotWatcher::warningsChanged);
+        watcher.start();
+        QCOMPARE(spySnap.count(), 1);
+
+        QVERIFY(watcher.watchedPaths().contains(paths.stickersDir() + "/a.png"));
+        QVERIFY(saveProfileFile(paths.profilePath("x.json"),
+            makeProfile("x.json", {}), &error));
+        QTRY_COMPARE(spySnap.count(), 2);
+        QCOMPARE(spyWarn.count(), 0);
+        QVERIFY(!watcher.watchedPaths().contains(paths.stickersDir() + "/a.png"));
+        const auto oldSnap = watcher.current().snapshot;
+        QVERIFY(writeFile(file, "version two"));
+        QTest::qWait(100);
+        const auto newSnap = watcher.current().snapshot;
+        QVERIFY(oldSnap == newSnap);
+        QCOMPARE(spySnap.count(), 2);
+        QCOMPARE(spyWarn.count(), 0);
+    }
 };
 
 QTEST_GUILESS_MAIN(TestSnapshotWatcher)

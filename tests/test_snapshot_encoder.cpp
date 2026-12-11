@@ -18,6 +18,15 @@ class SnapshotEncoderTest : public QObject {
         st.path = "/stk/" + _id + ".png";
         return st;
     }
+    static QString revOf(const std::optional<FileToken>& _token) {
+        SnapshotSticker st = makeSticker("a");
+        st.token = _token;
+        Snapshot snap;
+        snap.status = Snapshot::Status::Ok;
+        snap.stickers = { st };
+        return parseObject(encodeSnapshot(snap)).value("stickers").toArray()[0]
+            .toObject().value("rev").toString();
+    }
 
 private slots:
     void outputIsSingleLine() {
@@ -68,6 +77,34 @@ private slots:
         QVERIFY(!arr[0].toObject().contains("monitor"));
         QVERIFY(arr[1].toObject().contains("monitor"));
         QCOMPARE(arr[1].toObject().value("monitor").toString(), "DP-1");
+    }
+    void revOnlyWrittenWhenTokenSet() {
+        Snapshot snap;
+        snap.status = Snapshot::Status::Ok;
+        SnapshotSticker without = makeSticker("a");
+        SnapshotSticker with = makeSticker("b");
+        with.token = FileToken{ 170000000123, 42 };
+        snap.stickers = { without,with };
+
+        const QJsonArray arr = parseObject(encodeSnapshot(snap)).value("stickers").toArray();
+
+        QCOMPARE(arr.size(), 2);
+        QVERIFY(!arr[0].toObject().contains("rev"));
+        QVERIFY(arr[1].toObject().contains("rev"));
+        QCOMPARE(arr[1].toObject().value("rev").toString(), "170000000123-42");
+    }
+    void revChangesWithMtime() {
+        QVERIFY(revOf(FileToken{ 1000,42 }) != revOf(FileToken{ 1001,42 }));
+    }
+    void revChangesWithSize() {
+        QVERIFY(revOf(FileToken{ 1000,42 }) != revOf(FileToken{ 1000,43 }));
+    }
+    void revDistinguishesAmbiguousSplit() {
+        QVERIFY(revOf(FileToken{ 12,34 }) != revOf(FileToken{ 1,234 }));
+    }
+    void revStableForSameToken() {
+        QVERIFY(!revOf(FileToken{ 1000,42 }).isEmpty());
+        QCOMPARE(revOf(FileToken{ 1000,42 }), revOf(FileToken{ 1000,42 }));
     }
     void roundTripKeepsEveryField() {
         Snapshot snap;

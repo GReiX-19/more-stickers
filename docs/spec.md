@@ -62,7 +62,7 @@ Validation for `anchors` (one warning per field, first failing check wins, stick
 | `profile` | string | profile name, may be empty |
 | `stickers` | array | empty unless `status` is `ok`; disabled stickers are omitted |
 
-Sticker entry: `id`, `url`, `monitor` (only when set), `anchors`, `x`, `y`, `sizeMode`, `layer`, `width`, `height`, `scale`, `rotation`, `opacity`. `url` is a percent-encoded `file://` URL of the sticker image (this replaced the earlier `path` key). Warnings go to stderr, one per line, in the warning format above. `anchors` is normalized: always exactly two entries, horizontal first and vertical second, e.g. `["right","top"]`. The profile's `anchors` is not normalized: it has 0 to 2 entries.
+Sticker entry: `id`, `url`, `monitor` (only when set), `anchors`, `x`, `y`, `sizeMode`, `layer`, `width`, `height`, `scale`, `rotation`, `opacity`, `rev` (only when the sticker's image exists). `url` is a percent-encoded `file://` URL of the sticker image (this replaced the earlier `path` key). Warnings go to stderr, one per line, in the warning format above. `anchors` is normalized: always exactly two entries, horizontal first and vertical second, e.g. `["right","top"]`. The profile's `anchors` is not normalized: it has 0 to 2 entries. `rev` is a string that contains sticker image's last modification time and its size in `<mtime>-<size>` format, it's designed to detect changed stickers; `nullopt` if the path exists but isn't a regular file.
 
 **File layout:**  
 - config base - `$XDG_CONFIG_HOME` if `$XDG_CONFIG_HOME` else `~/.config`
@@ -105,4 +105,4 @@ Sticker entry: `id`, `url`, `monitor` (only when set), `anchors`, `x`, `y`, `siz
 | Rotated sticker | the window is the bounding box of the rotated sticker; it stays click-through |
 | Sticker partly outside the screen | shown as is; no clipping handling beyond what the compositor does |
 
-**Known limitations:** sticker files that are added, removed or replaced while the overlay is running are not detected until the overlay restarts; "first screen" is whatever the compositor lists first, which is the built-in display on a typical laptop but not guaranteed.
+**Known limitations:** "first screen" is whatever the compositor lists first, which is the built-in display on a typical laptop but not guaranteed.

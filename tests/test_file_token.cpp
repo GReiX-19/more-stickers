@@ -28,6 +28,7 @@ private slots:
         auto res2 = fileToken(path);
         QVERIFY(res1.has_value());
         QVERIFY(res2.has_value());
+        QVERIFY(res1 == res2);
         QCOMPARE(res1->mtimeMs, res2->mtimeMs);
         QCOMPARE(res1->size, res2->size);
     }
@@ -44,7 +45,15 @@ private slots:
 
         auto res2 = fileToken(path);
         QVERIFY(res2.has_value());
+        QVERIFY(res1 != res2);
         QVERIFY(res1->size != res2->size);
+    }
+    void notFile() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+
+        auto res = fileToken(dir.path());
+        QVERIFY(!res.has_value());
     }
 };
 

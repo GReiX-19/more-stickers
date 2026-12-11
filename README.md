@@ -26,12 +26,12 @@ The project consists of three main components: a configuration binary, a data fe
 **To run:**
 - Wayland compositor with layer-shell support
 - Quickshell
-- Qt6 Core
+- Qt6 Core (version 6.8 or newer)
 
 **To build:**
 - CMake 3.21+
 - GCC 16+ compiler
-- Qt6 dev packages
+- Qt6 dev packages (version 6.8 or newer)
 
 ## Installation
 
@@ -66,7 +66,6 @@ You might occasionally want to switch profiles, for instance, depending on your 
 
 ## Status and limitations
 
-- Sticker files that are added, removed or replaced while the overlay is running are not detected until the overlay restarts (is planned to be fixed)
 - "first screen" is whatever the compositor lists first, which is the built-in display on a typical laptop but not guaranteed
 
 I have further improvements in mind, for instance, adding some new configuration fields or building a user-friendly GUI application to make configuring files and switching between profiles easier without touching the terminal (still you will be able to bind your keys to the console commands).

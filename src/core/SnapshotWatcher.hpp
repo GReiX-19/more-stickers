@@ -7,6 +7,7 @@
 #include <QFileSystemWatcher>
 #include <QTimer>
 #include <QString>
+#include <QSet>
 #include <optional>
 
 namespace mrst {
@@ -18,6 +19,7 @@ namespace mrst {
 
         void start(); // Emits snapshotChanged() synchronously, so connect to the signals before calling start().
         const SnapshotResult& current() const { return m_current; }
+        QStringList watchedPaths() const { return m_watcher.files() + m_watcher.directories(); }
 
     signals:
         void snapshotChanged();
@@ -27,7 +29,8 @@ namespace mrst {
         void onWatchEvent();
         void reload();
         void rearmWatches();
-        void moveProfileWatch(SnapshotResult& _newSnapshot);
+        void moveProfileWatch(SnapshotResult& _res);
+        void moveStickerWatches(SnapshotResult& _res);
 
     private:
         AppPaths m_paths;
@@ -36,6 +39,7 @@ namespace mrst {
         SnapshotResult m_current;
         std::optional<Snapshot> m_lastEmitted;
         std::optional<QString> m_watchedProfile;
+        QSet<QString> m_watchedStickerPaths;
         QList<Warning> m_lastWarnings;
     };
 } // namespace mrst

@@ -16,6 +16,9 @@ namespace mrst {
             }
             return QString{};
         }
+        QString revString(const FileToken& _token) {
+            return QString::number(_token.mtimeMs) + "-" + QString::number(_token.size);
+        }
         QJsonObject snapStickerToJson(const SnapshotSticker& _st) {
             QJsonObject obj;
             obj["id"] = _st.id;
@@ -32,6 +35,8 @@ namespace mrst {
             obj["opacity"] = _st.opacity;
             obj["sizeMode"] = sizeModeToString(_st.sizeMode);
             obj["layer"] = layerToString(_st.layer);
+            if (_st.token)
+                obj["rev"] = revString(*_st.token);
             return obj;
         }
     }
